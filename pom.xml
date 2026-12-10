@@ -60,7 +60,7 @@
         <dependency>
             <groupId>com.github.mvr347.LoveCore</groupId>
             <artifactId>lovecore-api</artifactId>
-            <version>d97cef40ff</version>
+            <version>main-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
 

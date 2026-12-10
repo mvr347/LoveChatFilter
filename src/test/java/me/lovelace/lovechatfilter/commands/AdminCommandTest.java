@@ -138,6 +138,19 @@ class AdminCommandTest {
     }
 
     @Test
+    void loveCoreBypassLiftsAntiSpamButNotContentFilters() {
+        PlayerMock guest = server.addPlayer("Bypasser");
+        var engine = plugin.getFilterEngine();
+        assertFalse(engine.processChat(guest, "первое").cancelled);
+        assertTrue(engine.processChat(guest, "второе").cancelled, "no bypass: spam cooldown applies");
+        server.getServicesManager().register(dev.lovelace.lovecore.api.bypass.BypassService.class,
+                p -> true, plugin, org.bukkit.plugin.ServicePriority.Normal);
+        assertFalse(engine.processChat(guest, "третье").cancelled, "bypass: spam cooldown lifted");
+        assertTrue(engine.processChat(guest, "сука").message.contains("*") || !engine.processChat(guest, "сука").message.equals("сука"),
+                "bypass must not lift the badword filter");
+    }
+
+    @Test
     void addingAWordDoesNotResetTheAntiSpamCooldown() {
         PlayerMock guest = server.addPlayer("Guest");
         var engine = plugin.getFilterEngine();
