@@ -185,7 +185,10 @@ public class FilterEngine {
     public ProcessResult processChat(Player player, String originalMessage) {
         ConfigManager cm = plugin.getConfigManager();
 
-        if (cm.isModuleEnabled("anti-spam") && !player.hasPermission("lovechatfilter.bypass.spam")) {
+        // Only the message-rate cooldown is lifted by the unified bypass; content filters (badwords, ads, caps)
+        // below stay on. Callers run on the main thread, which LoveCore.bypassing requires.
+        if (cm.isModuleEnabled("anti-spam") && !player.hasPermission("lovechatfilter.bypass.spam")
+                && !dev.lovelace.lovecore.api.LoveCore.bypassing(player)) {
             double remainingTime = checkSpam(player, originalMessage);
             if (remainingTime > 0) {
                 triggerCommands("anti-spam.commands-on-detect", player, originalMessage, originalMessage, "");
