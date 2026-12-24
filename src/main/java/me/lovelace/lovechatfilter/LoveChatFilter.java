@@ -4,6 +4,7 @@ import me.lovelace.lovechatfilter.api.LoveChatFilterAPI;
 import me.lovelace.lovechatfilter.commands.Commands;
 import me.lovelace.lovechatfilter.commands.LoveChatFilterAdminCommand;
 import me.lovelace.lovechatfilter.filters.FilterEngine;
+import me.lovelace.lovechatfilter.listeners.BookFallbackListener;
 import me.lovelace.lovechatfilter.listeners.ChatListener;
 import me.lovelace.lovechatfilter.listeners.CommandTabFilterListener;
 import me.lovelace.lovechatfilter.managers.ConfigManager;
@@ -67,6 +68,9 @@ public class LoveChatFilter extends JavaPlugin implements LoveChatFilterAPI {
         this.filterEngine = new FilterEngine(this);
 
         getServer().getPluginManager().registerEvents(new ChatListener(this), this);
+        BookFallbackListener books = new BookFallbackListener(this);
+        getServer().getPluginManager().registerEvents(books, this);
+        getServer().getScheduler().runTaskTimer(this, books::scanOnline, 20L, 20L);
 
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             placeholderExpansion = new me.lovelace.lovechatfilter.expansion.FilterPlaceholderExpansion(this);

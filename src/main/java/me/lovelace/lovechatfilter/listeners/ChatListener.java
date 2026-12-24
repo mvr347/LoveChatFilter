@@ -194,30 +194,7 @@ public class ChatListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBookEdit(PlayerEditBookEvent event) {
         BookMeta meta = event.getNewBookMeta();
-        boolean changed = false;
-
-        if (meta.hasPages()) {
-            List<String> newPages = new ArrayList<>();
-            for (String page : meta.getPages()) {
-                String processed = acf.getFilterEngine().processContent(event.getPlayer(), page, FilterEngine.ContentType.BOOK);
-                if (!page.equals(processed)) changed = true;
-                newPages.add(processed);
-            }
-            if (changed) meta.setPages(newPages);
-        }
-
-        if (event.isSigning() && meta.hasTitle()) {
-            String originalTitle = meta.getTitle();
-            if (originalTitle != null) {
-                String processedTitle = acf.getFilterEngine().processContent(event.getPlayer(), originalTitle, FilterEngine.ContentType.BOOK);
-                if (!originalTitle.equals(processedTitle)) {
-                    meta.setTitle(processedTitle);
-                    changed = true;
-                }
-            }
-        }
-
-        if (changed) {
+        if (censorBook(acf, event.getPlayer(), meta, event.isSigning())) {
             event.setNewBookMeta(meta);
             Bukkit.getScheduler().runTask(acf, () -> {
                 if (event.getPlayer().isOnline()) {
@@ -225,6 +202,35 @@ public class ChatListener implements Listener {
                 }
             });
         }
+    }
+
+    /** Runs a book's pages (and, when {@code withTitle}, its title) through the filter; true when something changed. */
+    static boolean censorBook(LoveChatFilter acf, Player player, BookMeta meta, boolean withTitle) {
+        boolean changed = false;
+
+        if (meta.hasPages()) {
+            List<String> newPages = new ArrayList<>();
+            boolean pagesChanged = false;
+            for (String page : meta.getPages()) {
+                String processed = acf.getFilterEngine().processContent(player, page, FilterEngine.ContentType.BOOK);
+                if (!page.equals(processed)) pagesChanged = true;
+                newPages.add(processed);
+            }
+            if (pagesChanged) {
+                meta.setPages(newPages);
+                changed = true;
+            }
+        }
+
+        String title = withTitle && meta.hasTitle() ? meta.getTitle() : null;
+        if (title != null) {
+            String processed = acf.getFilterEngine().processContent(player, title, FilterEngine.ContentType.BOOK);
+            if (!title.equals(processed)) {
+                meta.setTitle(processed);
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
